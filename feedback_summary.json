@@ -1,7 +1,7 @@
 {
-  "summary": "다음은 사용자 선호도에 대한 분석 요약입니다.\n\n- 사용자께서는 음성 품질 평가, 자연성 판단, MOS(Mean Opinion Score) 추정, 그리고 LLM 및 대규모 오디오 모델을 활용한 음성 평가 및 보상 모델링 연구에 매우 강한 선호를 보입니다. 이는 사용자 큐레이션 논문에서 명확히 드러나는 핵심 관심사입니다.\n- 추천된 논문들은 LLM Agents, Human-Centered AI, HCI for Wellbeing 분야의 대화형 AI 및 상담/고객 경험 적용에 대한 긍정적인 피드백을 받았습니다. 이는 사용자의 폭넓은 관심사와 일치합니다.\n- 현재 추천 시스템은 사용자의 \"음성 AI 시스템 평가 방법론\"에 대한 매우 구체적인 선호를 충분히 포착하지 못하고 있습니다. 추천된 논문들은 주로 LLM의 응용에 초점을 맞추고 있으며, 음성 평가 자체에 대한 깊은 관심사를 반영하지 못했습니다.\n- 향후 추천 시, 음성 품질 평가, 자연성 판단, 음성 보상 모델(Speech Reward Model) 등 음성 AI 시스템의 '평가'와 관련된 키워드를 가진 논문에 더 높은 가중치를 부여해야 합니다.",
-  "generated_at": "2026-11-02T10:20:22.485618+00:00",
-  "total_entries": 3,
+  "summary": "- **음성 평가 및 보상 모델 중심의 선호 (가장 강력한 신호):** 사용자-curated reference papers는 SpeechJudge, AudioJudge, GSRM 등 음성 자연도 평가, Speech RLHF를 위한 Generative Speech Reward Model, Prosody 학습을 위한 Preference-Guided 학습 등 '음성 평가 및 보상 모델(Speech Evaluation & Reward Models)'에 연구 초점이 강하게 맞춰져 있습니다.\n- **인간 중심의 웰빙 및 상담 도메인 결합 (긍정적 반응):** LLM 기반 상담 트레이닝에서의 인간 역할극 비교, Stressor-Aware 풀듀플렉스 상담 모델 등 Human-Centered AI & HCI for Wellbeing과 스피치/컨버세이셔널 LLM이 결합된 응용 연구에도 큰 관심을 보이고 있습니다.\n- **음성 생성 및 평가(Speech LLM/TTS) 기술의 심층적 요구:** 단순한 텍스트 기반 LLM 에이전트보다는, 음성 품질 측정(MOS), 프로소디 학습, 실세계 Voice AI 벤치마크 평가 등 음성(Speech) 특화형 모델링과 정렬(Alignment) 연구가 추천 시스템의 핵심 타겟이 되어야 합니다.\n- **추천 시스템 개선을 위한 제언:** 향후 추천 시 일반적인 LLM 에이전트나 텍스트 중심의 LLM Post-Training 논문보다는, 오디오/스피치 전용 모델의 RLHF, 평가(Judge), 보상 모델(Reward Model) 설계와 관련된 최신 논문에 더 높은 가중치를 부여해야 합니다.",
+  "generated_at": "2026-12-07T12:24:59.050284+00:00",
+  "total_entries": 2,
   "total_references": 7,
   "active_interests": [
     "Speech & Conversational Voice LLMs",
