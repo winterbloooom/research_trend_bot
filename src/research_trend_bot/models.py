@@ -43,11 +43,11 @@ class EmailConfig(BaseModel):
 class LLMConfig(BaseModel):
     """LLM model configuration."""
 
-    scoring_model: str = "gemini-2.5-flash-lite"
-    analysis_model: str = "gemini-2.5-flash"
+    scoring_model: str = "gemini-flash-lite-latest"
+    analysis_model: str = "gemini-flash-latest"
     # Used when analysis_model stays overloaded (429/5xx) after retries.
     # Set to "" to disable the fallback.
-    analysis_fallback_model: str = "gemini-2.5-flash-lite"
+    analysis_fallback_model: str = "gemini-flash-lite-latest"
 
 
 class FeedbackConfig(BaseModel):

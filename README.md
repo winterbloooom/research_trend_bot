@@ -34,8 +34,8 @@ arxiv + HF         Gemini Flash-Lite         Gemini Flash           SMTP
 |-------|-------|-------|--------|
 | **Fetch** | — | arxiv categories + HF `daily_papers` + date range | `ArxivPaper` list, deduped by `arxiv_id` (overlap tagged `source="both"`) |
 | **Pre-filter** | — | keyword matching on title + abstract | reduced paper list (~30% drop) |
-| **Score** | `gemini-2.5-flash-lite` | abstracts in batches of 25 | relevance scores 1-10 |
-| **Analyze** | `gemini-2.5-flash` | full PDF per paper | structured analysis (bullet-point) |
+| **Score** | `gemini-flash-lite-latest` | abstracts in batches of 25 | relevance scores 1-10 |
+| **Analyze** | `gemini-flash-latest` | full PDF per paper | structured analysis (bullet-point) |
 | **Email** | — | Jinja2 HTML template | HTML + plain-text email |
 
 ## Features
@@ -123,9 +123,9 @@ email:
   recipients: ["you@gmail.com"]
 
 llm:
-  scoring_model: "gemini-2.5-flash-lite"
-  analysis_model: "gemini-2.5-flash"
-  analysis_fallback_model: "gemini-2.5-flash-lite"  # used when analysis_model is overloaded; "" disables
+  scoring_model: "gemini-flash-lite-latest"
+  analysis_model: "gemini-flash-latest"
+  analysis_fallback_model: "gemini-flash-lite-latest"  # used when analysis_model is overloaded; "" disables
 
 # Optional: GitHub Issue-based feedback (disabled by default)
 feedback:

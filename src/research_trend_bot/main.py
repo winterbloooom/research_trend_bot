@@ -7,10 +7,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from google import genai
-
 from research_trend_bot.analyzer import analyze_papers
-from research_trend_bot.config import get_gemini_api_key, get_github_token, get_smtp_password, load_config
+from research_trend_bot.config import get_github_token, get_smtp_password, load_config
 from research_trend_bot.email_builder import build_email
 from research_trend_bot.feedback import (
     build_feedback_urls,
@@ -22,6 +20,7 @@ from research_trend_bot.feedback import (
     load_reference_papers,
 )
 from research_trend_bot.fetcher import fetch_papers
+from research_trend_bot.gemini import create_client
 from research_trend_bot.models import AnalyzedPaper, DigestReport
 from research_trend_bot.scorer import score_papers
 from research_trend_bot.sender import send_email, verify_smtp_auth
@@ -34,10 +33,9 @@ def run(config_path: str) -> None:
     # ── Load config ─────────────────────────────────────
     logger.info("Loading config from %s", config_path)
     config = load_config(config_path)
-    api_key = get_gemini_api_key()
     smtp_password = get_smtp_password()
 
-    client = genai.Client(api_key=api_key)
+    client = create_client()
 
     # ── Verify SMTP auth early to avoid wasting LLM quota ──
     verify_smtp_auth(config, smtp_password)

@@ -15,14 +15,12 @@ import logging
 import sys
 from pathlib import Path
 
-from google import genai
-
 from research_trend_bot.config import (
-    get_gemini_api_key,
     get_github_token,
     get_smtp_password,
     load_config,
 )
+from research_trend_bot.gemini import create_client
 from research_trend_bot.interests_tuner import (
     INTERESTS_PATH,
     build_proposal_email,
@@ -61,7 +59,7 @@ def main() -> None:
         logger.error("GitHub token not set (%s)", config.feedback.github_token_env)
         sys.exit(1)
 
-    client = genai.Client(api_key=get_gemini_api_key())
+    client = create_client()
 
     proposal = propose_interests_update(config, client, token)
     if proposal is None:

@@ -10,10 +10,9 @@ import logging
 import sys
 from pathlib import Path
 
-from google import genai
-
-from research_trend_bot.config import get_gemini_api_key, get_github_token, load_config
+from research_trend_bot.config import get_github_token, load_config
 from research_trend_bot.feedback import summarize_and_cleanup
+from research_trend_bot.gemini import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +41,7 @@ def main() -> None:
         logger.error("GitHub token not set (%s)", config.feedback.github_token_env)
         sys.exit(1)
 
-    api_key = get_gemini_api_key()
-    client = genai.Client(api_key=api_key)
+    client = create_client()
 
     try:
         summarize_and_cleanup(config, client, token)

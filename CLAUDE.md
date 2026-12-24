@@ -25,6 +25,7 @@ pip install -e .
 src/research_trend_bot/
   main.py          # Pipeline orchestrator (fetch → score → analyze → email)
   config.py        # YAML config loader + env secret helpers
+  gemini.py        # Shared Gemini client factory (pins the v1beta API version)
   models.py        # Pydantic models (config + pipeline data)
   fetcher.py       # Top-level fetch orchestrator: arxiv + HF merge/dedupe, adaptive days_back
   hf_fetcher.py    # Hugging Face daily_papers source (maps HF items → ArxivPaper via arxiv_id)
@@ -90,8 +91,10 @@ feedback_summary.json                        # LLM-generated feedback summary (a
 - Scorer uses keyword pre-filter before LLM calls to save API quota
 - Scorer batch size is 25 (not 10) — optimized for free-tier rate limits
 - Scorer has built-in 429 retry that respects Gemini's `retryDelay`
+- If every scoring batch fails, `score_papers()` raises so the run (and the GitHub Action) fails instead of silently skipping the email
+- Default models are Google's `-latest` aliases, which move to each new Flash / Flash-Lite release automatically. They exist only on the `v1beta` API, so all entry points build their client via `gemini.py::create_client()`
 - Analyzer passes raw PDF bytes to Gemini via `Part.from_bytes()` — PDFs >20 MB or >50 pages are skipped
-- Analyzer retries only transient errors (429/5xx/network, `_is_transient`); if `analysis_model` stays overloaded after retries it switches to `llm.analysis_fallback_model` (default `gemini-2.5-flash-lite`) for that and all remaining papers. Papers whose analysis still fails are delivered abstract-only (`AnalyzedPaper.analysis=None` → template shows abstract + scoring rationale), so an analysis-model outage never empties the digest
+- Analyzer retries only transient errors (429/5xx/network, `_is_transient`); if `analysis_model` stays overloaded after retries it switches to `llm.analysis_fallback_model` (default `gemini-flash-lite-latest`) for that and all remaining papers. Papers whose analysis still fails are delivered abstract-only (`AnalyzedPaper.analysis=None` → template shows abstract + scoring rationale), so an analysis-model outage never empties the digest
 - `PdfReader` requires `io.BytesIO()` wrapper around raw bytes
 - `interests.yaml` is git-tracked; `config.yaml` is gitignored. `load_config()` merges both (interests.yaml wins).
 - The `email_builder.py` `bulletize` Jinja2 filter converts `"- "` prefixed lines to `<ul><li>` HTML

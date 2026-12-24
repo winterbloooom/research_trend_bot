@@ -7,6 +7,7 @@ import logging
 import time
 
 import httpx
+import httpx2
 from google import genai
 from google.genai import errors, types
 from pypdf import PdfReader
@@ -84,7 +85,7 @@ def _is_transient(exc: BaseException) -> bool:
     """True for errors that may succeed on retry (overload, rate limit, network)."""
     if isinstance(exc, errors.APIError):
         return exc.code in TRANSIENT_STATUS_CODES
-    return isinstance(exc, httpx.TransportError)
+    return isinstance(exc, httpx2.TransportError)  # the SDK's HTTP client
 
 
 @retry(

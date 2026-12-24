@@ -69,8 +69,8 @@ def _score_batch(
     config: AppConfig,
     papers: list[ArxivPaper],
     interests_desc: str,
-) -> list[RelevanceScore]:
-    """Score a single batch of papers."""
+) -> list[RelevanceScore] | None:
+    """Score a single batch of papers. None if the API call or parsing fails."""
     papers_data = [
         {"arxiv_id": p.arxiv_id, "title": p.title, "abstract": p.abstract}
         for p in papers
@@ -101,17 +101,17 @@ def _score_batch(
                 time.sleep(wait)
             else:
                 logger.exception("Gemini API call failed for scoring batch")
-                return []
+                return None
         except Exception:
             logger.exception("Gemini API call failed for scoring batch")
-            return []
+            return None
 
     try:
         parsed: ScoringResponse = response.parsed
         return parsed.scores
     except Exception:
         logger.error("Failed to parse scoring response: %s", response.text[:500])
-        return []
+        return None
 
 
 def _reference_keywords(references: list[ReferencePaper]) -> list[str]:
@@ -172,7 +172,11 @@ def score_papers(
     feedback_context: str = "",
     reference_papers: list[ReferencePaper] | None = None,
 ) -> list[ScoredPaper]:
-    """Score all papers in batches and return those above threshold, sorted by score."""
+    """Score all papers in batches and return those above threshold, sorted by score.
+
+    Raises RuntimeError if every batch fails, so an API outage is not mistaken
+    for a day without relevant papers.
+    """
     if not papers:
         return []
 
@@ -190,6 +194,7 @@ def score_papers(
     if feedback_context:
         interests_desc += "\n\n" + feedback_context
     all_scores: dict[str, RelevanceScore] = {}
+    any_succeeded = False
 
     for i in range(0, len(papers), BATCH_SIZE):
         batch = papers[i : i + BATCH_SIZE]
@@ -199,8 +204,14 @@ def score_papers(
             time.sleep(5)  # Rate limit: ~15 RPM for Flash-Lite
 
         scores = _score_batch(client, config, batch, interests_desc)
+        if scores is None:
+            continue
+        any_succeeded = True
         for s in scores:
             all_scores[s.arxiv_id] = s
+
+    if not any_succeeded:
+        raise RuntimeError("All scoring batches failed; see errors above")
 
     # Match scores to papers and filter
     paper_map = {p.arxiv_id: p for p in papers}
