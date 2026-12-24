@@ -92,7 +92,7 @@ feedback_summary.json                        # LLM-generated feedback summary (a
 - Scorer batch size is 25 (not 10) — optimized for free-tier rate limits
 - Scorer has built-in 429 retry that respects Gemini's `retryDelay`
 - If every scoring batch fails, `score_papers()` raises so the run (and the GitHub Action) fails instead of silently skipping the email
-- Default models are Google's `-latest` aliases, which move to each new Flash / Flash-Lite release automatically. They exist only on the `v1beta` API, so all entry points build their client via `gemini.py::create_client()`
+- Default models are Google's `-latest` aliases, which move to each new Flash / Flash-Lite release automatically. They exist only on the `v1beta` API, so all entry points build their client via `gemini.py::create_client()`, which also sets a 120 s request timeout so a stalled call is retried instead of hanging the job
 - Analyzer passes raw PDF bytes to Gemini via `Part.from_bytes()` — PDFs >20 MB or >50 pages are skipped
 - Analyzer retries only transient errors (429/5xx/network, `_is_transient`); if `analysis_model` stays overloaded after retries it switches to `llm.analysis_fallback_model` (default `gemini-flash-lite-latest`) for that and all remaining papers. Papers whose analysis still fails are delivered abstract-only (`AnalyzedPaper.analysis=None` → template shows abstract + scoring rationale), so an analysis-model outage never empties the digest
 - `PdfReader` requires `io.BytesIO()` wrapper around raw bytes
